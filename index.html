@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 德西・萊茵河谷・法蘭克尼亞聖誕市集 13 晚行程手冊</title>
+
+  <!-- Minimal external assets: Tailwind CSS + Leaflet CSS/JS only (zero webfont blocking) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: { DEFAULT: '#1B3B2B', light: '#2A5540', dark: '#12291E' },
+            burgundy: { DEFAULT: '#7A232E', light: '#993340', dark: '#5C1821' },
+            gold: { DEFAULT: '#C59B27', light: '#E0BA4B', soft: '#F7EED6' },
+            cream: { DEFAULT: '#FAF6F0', warm: '#F2ECE1' }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Lightweight system font stack for instant paint & smooth scrolling */
+    body {
+      background-color: #FAF6F0;
+      color: #2C2A29;
+      font-family: system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    }
+
+    #map {
+      height: 100%;
+      width: 100%;
+      min-height: 340px;
+      z-index: 10;
+      background-color: #EDE8DE;
+    }
+
+    /* GPU-friendly markers: no heavy multi-layer box-shadow or backdrop-filter */
+    .custom-marker {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9999px;
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 12px;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      transition: transform 0.15s ease;
+    }
+    .custom-marker:hover {
+      transform: scale(1.15);
+    }
+    .marker-base { background-color: #1B3B2B; }
+    .marker-transit { background-color: #7A232E; }
+    .marker-daytrip { background-color: #C59B27; }
+
+    /* Clean lightweight Leaflet popups */
+    .leaflet-popup-content-wrapper {
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+      border: 1px solid #DFD7C3;
+      padding: 0;
+      overflow: hidden;
+    }
+    .leaflet-popup-content {
+      margin: 0;
+      font-family: system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    /* Minimal transitions only on background-color / border-color */
+    .day-row {
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+    .day-row.active-day {
+      background-color: #F7EED6;
+      border-left: 4px solid #7A232E;
+    }
+    .tab-btn {
+      transition: color 0.12s ease, border-color 0.12s ease;
+      border-bottom: 3px solid transparent;
+    }
+    .tab-btn.active-tab {
+      color: #1B3B2B;
+      border-bottom-color: #7A232E;
+      font-weight: 700;
+    }
+
+    /* Clean A4 Print / Export PDF Styles */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+      body {
+        background: #FFFFFF !important;
+        color: #111827 !important;
+        font-size: 11px !important;
+        line-height: 1.45 !important;
+      }
+      header, main, footer, .no-print {
+        display: none !important;
+      }
+      #print-view {
+        display: block !important;
+        width: 100% !important;
+      }
+      .print-section {
+        margin-bottom: 16px;
+        page-break-inside: avoid;
+      }
+      .print-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 10px;
+      }
+      .print-table th,
+      .print-table td {
+        border: 1px solid #CBD5E1;
+        padding: 5px 6px;
+        text-align: left;
+        vertical-align: top;
+      }
+      .print-table th {
+        background-color: #F1F5F9 !important;
+        color: #0F172A !important;
+        font-weight: 700;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .print-table tr {
+        page-break-inside: avoid;
+      }
+      .print-page-break {
+        page-break-before: always;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+  <!-- Header & KPI Summary -->
+  <header class="bg-forest text-white border-b-4 border-gold">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div>
+          <div class="inline-flex items-center gap-2 text-gold-light text-xs font-medium tracking-wide mb-1">
+            <span>🎄 2027 歐洲冬季鐵道旅</span>
+            <span class="opacity-60">•</span>
+            <span>不走回頭路・車站旁住宿</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-white">
+            2027 德西・萊茵河谷・法蘭克尼亞聖誕市集 13 晚行程手冊
+          </h1>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 self-start md:self-auto">
+          <div class="text-xs sm:text-sm text-cream/95 flex items-center gap-2 bg-forest-dark px-3 py-1.5 rounded-full border border-gold/40">
+            <span>✈️ 11/30 抵米蘭</span>
+            <span class="text-gold">→</span>
+            <span>12/13 慕尼黑回</span>
+          </div>
+          <button id="print-btn" type="button" class="no-print inline-flex items-center gap-1.5 bg-gold hover:bg-gold-light text-forest-dark font-bold text-xs sm:text-sm px-3.5 py-1.5 rounded-full cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            預覽列印 / 匯出 PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- Summary KPI Bar -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 mt-4 pt-3 border-t border-white/15">
+        <div class="bg-forest-light rounded-xl px-3.5 py-2 border border-white/10">
+          <div class="text-[11px] text-gold-light font-medium">出發與回程日期</div>
+          <div class="text-sm sm:text-base font-bold mt-0.5">2027/11/30 – 12/13</div>
+          <div class="text-[11px] text-white/75">共 13 晚・14 天</div>
+        </div>
+        <div class="bg-forest-light rounded-xl px-3.5 py-2 border border-white/10">
+          <div class="text-[11px] text-gold-light font-medium">鐵道主軸路線</div>
+          <div class="text-sm sm:text-base font-bold mt-0.5 truncate">米蘭 → 巴塞爾 → 德西 → 慕尼黑</div>
+          <div class="text-[11px] text-white/75">8 個住宿據點・零折返</div>
+        </div>
+        <div class="bg-forest-light rounded-xl px-3.5 py-2 border border-white/10">
+          <div class="text-[11px] text-gold-light font-medium">造訪城鎮數</div>
+          <div class="text-sm sm:text-base font-bold mt-0.5">14 個地點</div>
+          <div class="text-[11px] text-white/75">8 住宿・2 過境快閃・4 支線</div>
+        </div>
+        <div class="bg-forest-light rounded-xl px-3.5 py-2 border border-gold/50">
+          <div class="text-[11px] text-gold-light font-medium">預估每人總預算</div>
+          <div class="text-sm sm:text-base font-bold text-gold-light mt-0.5" id="header-budget-display">NT$ 86,000 – 115,500</div>
+          <div class="text-[11px] text-white/75">不含個人精品採買</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Two-Panel Layout -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 flex flex-col lg:flex-row gap-4">
+
+    <!-- Left: Optimized Leaflet Map Panel -->
+    <section class="w-full lg:w-[46%] xl:w-[48%] flex flex-col bg-white rounded-2xl border border-[#DFD7C3] overflow-hidden lg:sticky lg:top-4 lg:h-[calc(100vh-2rem)]">
+      <div class="px-4 py-2.5 bg-cream-warm border-b border-[#DFD7C3] flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-burgundy inline-block"></span>
+          <h2 class="font-bold text-forest text-sm sm:text-base">路線與景點互動地圖</h2>
+        </div>
+        <button id="reset-map-btn" type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold bg-forest hover:bg-forest-light text-white px-3 py-1.5 rounded-lg cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          總覽全路線
+        </button>
+      </div>
+
+      <div class="relative flex-1 min-h-[340px] lg:min-h-0">
+        <div id="map"></div>
+      </div>
+
+      <div class="px-4 py-2 bg-white border-t border-[#DFD7C3] flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs text-stone-600">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-forest"></span> 過夜據點</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-burgundy"></span> 過境 / 快閃</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-gold"></span> 當日一日遊</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="inline-flex items-center gap-1"><span class="w-5 h-0.5 bg-forest inline-block"></span> 主線</span>
+          <span class="inline-flex items-center gap-1"><span class="w-5 border-t-2 border-dashed border-gold inline-block"></span> 支線</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right: Tabbed Content Panel -->
+    <section class="w-full lg:w-[54%] xl:w-[52%] flex flex-col bg-white rounded-2xl border border-[#DFD7C3] overflow-hidden">
+
+      <!-- Tab Bar (Event Delegated) -->
+      <nav id="tab-nav" class="flex overflow-x-auto border-b border-[#DFD7C3] bg-cream-warm px-2" aria-label="內容分頁">
+        <button type="button" data-tab="itinerary" class="tab-btn active-tab whitespace-nowrap flex-1 sm:flex-none px-3 sm:px-4 py-3 text-xs sm:text-sm font-medium text-stone-600 hover:text-forest cursor-pointer flex items-center justify-center gap-1">
+          <span>📅</span> 每日行程
+        </button>
+        <button type="button" data-tab="hotels" class="tab-btn whitespace-nowrap flex-1 sm:flex-none px-3 sm:px-4 py-3 text-xs sm:text-sm font-medium text-stone-600 hover:text-forest cursor-pointer flex items-center justify-center gap-1">
+          <span>🏨</span> 住宿過夜地點
+        </button>
+        <button type="button" data-tab="budget" class="tab-btn whitespace-nowrap flex-1 sm:flex-none px-3 sm:px-4 py-3 text-xs sm:text-sm font-medium text-stone-600 hover:text-forest cursor-pointer flex items-center justify-center gap-1">
+          <span>💰</span> 台幣預算試算
+        </button>
+        <button type="button" data-tab="tips" class="tab-btn whitespace-nowrap flex-1 sm:flex-none px-3 sm:px-4 py-3 text-xs sm:text-sm font-medium text-stone-600 hover:text-forest cursor-pointer flex items-center justify-center gap-1">
+          <span>✅</span> 行前清單
+        </button>
+      </nav>
+
+      <!-- Tab Panels -->
+      <div class="p-4 sm:p-5 flex-1">
+
+        <!-- TAB 1: DAILY ITINERARY -->
+        <div id="tab-itinerary" class="tab-panel space-y-4">
+          <div id="filter-bar" class="flex flex-wrap items-center gap-1.5 pb-1">
+            <span class="text-xs font-semibold text-stone-500 mr-1">區域篩選：</span>
+            <button type="button" data-filter="all" class="filter-btn bg-forest text-white text-xs px-3 py-1 rounded-full font-medium cursor-pointer">全部 (14天)</button>
+            <button type="button" data-filter="transit" class="filter-btn bg-cream-warm text-stone-700 hover:bg-gold-soft text-xs px-3 py-1 rounded-full font-medium cursor-pointer">過境快閃</button>
+            <button type="button" data-filter="west" class="filter-btn bg-cream-warm text-stone-700 hover:bg-gold-soft text-xs px-3 py-1 rounded-full font-medium cursor-pointer">德西與萊茵河</button>
+            <button type="button" data-filter="franconia" class="filter-btn bg-cream-warm text-stone-700 hover:bg-gold-soft text-xs px-3 py-1 rounded-full font-medium cursor-pointer">法蘭克尼亞</button>
+            <button type="button" data-filter="bavaria" class="filter-btn bg-cream-warm text-stone-700 hover:bg-gold-soft text-xs px-3 py-1 rounded-full font-medium cursor-pointer">巴伐利亞</button>
+          </div>
+
+          <!-- Collapsible 11/30 Golden Transit Timeline -->
+          <div class="border border-gold/60 rounded-xl bg-gold-soft/40 overflow-hidden">
+            <button id="toggle-arrival-btn" type="button" class="w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-gold-soft/70 cursor-pointer">
+              <div class="flex items-center gap-2">
+                <span class="bg-burgundy text-white text-[10px] font-bold px-2 py-0.5 rounded-full">重要</span>
+                <span class="font-bold text-forest text-sm">11/30 落地米蘭 → 巴塞爾快閃 → 佛萊堡 黃金銜接時間表</span>
+              </div>
+              <svg id="arrival-chevron" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-forest transition-transform duration-150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div id="arrival-details" class="hidden px-4 pb-3 pt-1 border-t border-gold/30">
+              <ol class="relative border-l-2 border-burgundy/40 ml-2 space-y-2 mt-2 text-xs sm:text-sm">
+                <li class="pl-4 relative">
+                  <span class="w-2.5 h-2.5 rounded-full bg-burgundy absolute -left-[6px] top-1.5 border border-white"></span>
+                  <span class="font-bold text-burgundy">06:50</span> 班機抵達米蘭馬爾彭薩機場（MXP）
+                </li>
+                <li class="pl-4 relative">
+                  <span class="w-2.5 h-2.5 rounded-full bg-forest absolute -left-[6px] top-1.5 border border-white"></span>
+                  <span class="font-bold text-forest">07:30 – 08:30</span> 通關領行李，搭 <strong>Malpensa Express</strong>（約 50m）至米蘭中央車站
+                </li>
+                <li class="pl-4 relative">
+                  <span class="w-2.5 h-2.5 rounded-full bg-forest absolute -left-[6px] top-1.5 border border-white"></span>
+                  <span class="font-bold text-forest">09:10 – 13:15</span> 搭乘直達 <strong>EC 列車</strong>（約 4h）北上巴塞爾中央火車站（Basel SBB）
+                </li>
+                <li class="pl-4 relative">
+                  <span class="w-2.5 h-2.5 rounded-full bg-gold absolute -left-[6px] top-1.5 border border-white"></span>
+                  <span class="font-bold text-amber-800">13:15 – 17:30</span> <strong>巴塞爾快閃半日遊（約 4h）</strong>：SBB 寄物 → 明斯特大教堂觀景台 → 鮮紅市政廳 → 兩大聖誕市集（16:30 點燈最美）
+                </li>
+                <li class="pl-4 relative">
+                  <span class="w-2.5 h-2.5 rounded-full bg-forest absolute -left-[6px] top-1.5 border border-white"></span>
+                  <span class="font-bold text-forest">17:45 – 18:30</span> 回 SBB 取行李 → 轉乘德國 <strong>ICE</strong>（約 35m）入境德國入住<strong>佛萊堡</strong>
+                </li>
+              </ol>
+            </div>
+          </div>
+
+          <p class="text-[11px] sm:text-xs text-stone-500">💡 點擊任一日程卡片，左側地圖會迅速定位至該城市並彈出資訊卡。</p>
+
+          <!-- Itinerary List (Event Delegated) -->
+          <div id="itinerary-list" class="space-y-2"></div>
+        </div>
+
+        <!-- TAB 2: ACCOMMODATION -->
+        <div id="tab-hotels" class="tab-panel hidden space-y-4">
+          <div class="bg-cream-warm border border-[#DFD7C3] rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-forest text-base">住宿過夜地點管理（共 13 晚 / 8 據點）</h3>
+              <p class="text-xs text-stone-600 mt-0.5">輸入自動儲存於瀏覽器，僅局部更新金額節點，並同步連動至「台幣預算試算」。</p>
+            </div>
+            <button id="reset-hotels-btn" type="button" class="self-start sm:self-auto text-xs font-semibold text-burgundy bg-white border border-burgundy/40 px-2.5 py-1.5 rounded-lg cursor-pointer">
+              重設預設值
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <div class="bg-cream-warm border border-[#DFD7C3] rounded-xl p-3">
+              <div class="text-[11px] text-stone-500 font-medium">已預訂 / 免費取消內</div>
+              <div class="text-base font-bold text-forest mt-0.5" id="hotel-booked-summary">0 / 8 晚組</div>
+            </div>
+            <div class="bg-cream-warm border border-[#DFD7C3] rounded-xl p-3">
+              <div class="text-[11px] text-stone-500 font-medium">住宿總計（整間房）</div>
+              <div class="text-base font-bold text-burgundy mt-0.5" id="hotel-total-twd">NT$ 0</div>
+            </div>
+            <div class="bg-gold-soft border border-gold/50 rounded-xl p-3 col-span-2 sm:col-span-1">
+              <div class="text-[11px] text-amber-900 font-medium">每人平均住宿分攤</div>
+              <div class="text-base font-bold text-forest mt-0.5" id="hotel-per-person-twd">NT$ 0</div>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto border border-[#DFD7C3] rounded-xl">
+            <table class="w-full text-left text-xs min-w-[680px]">
+              <thead class="bg-cream-warm text-forest font-bold border-b border-[#DFD7C3]">
+                <tr>
+                  <th class="px-2.5 py-2.5">日期 / 晚數</th>
+                  <th class="px-2.5 py-2.5">城市與推薦區域</th>
+                  <th class="px-2.5 py-2.5 w-44">飯店名稱（可編輯）</th>
+                  <th class="px-2.5 py-2.5 w-32">每晚房價</th>
+                  <th class="px-2.5 py-2.5 text-right">小計 (TWD)</th>
+                  <th class="px-2.5 py-2.5 w-28">訂房狀態</th>
+                </tr>
+              </thead>
+              <tbody id="hotels-table-body" class="divide-y divide-[#E5DEC9] bg-white"></tbody>
+            </table>
+          </div>
+          <p class="text-[11px] text-stone-500">💡 點擊城市名稱即可定位左側地圖；點選「地圖↗」可直接開啟 Google 地圖搜尋車站旁飯店。</p>
+        </div>
+
+        <!-- TAB 3: BUDGET CALCULATOR -->
+        <div id="tab-budget" class="tab-panel hidden space-y-4">
+          <div class="bg-cream-warm border border-[#DFD7C3] rounded-xl p-4">
+            <h3 class="font-bold text-forest text-base mb-1">匯率與人數即時試算</h3>
+            <p class="text-xs text-stone-600 mb-3">調整金額、匯率或同行人數，系統以 debounce 方式平滑更新總預算（台幣）。</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="calc-people" class="block text-xs font-semibold text-stone-700 mb-1">同行人數</label>
+                <input type="number" id="calc-people" value="2" min="1" max="10" class="w-full px-3 py-1.5 text-sm bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-forest" />
+              </div>
+              <div>
+                <label for="calc-eur" class="block text-xs font-semibold text-stone-700 mb-1">歐元匯率 (1 EUR = ? TWD)</label>
+                <input type="number" id="calc-eur" value="35" step="0.5" min="1" class="w-full px-3 py-1.5 text-sm bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-forest" />
+              </div>
+              <div>
+                <label for="calc-chf" class="block text-xs font-semibold text-stone-700 mb-1">瑞郎匯率 (1 CHF = ? TWD)</label>
+                <input type="number" id="calc-chf" value="36.5" step="0.5" min="1" class="w-full px-3 py-1.5 text-sm bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-forest" />
+              </div>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto border border-[#DFD7C3] rounded-xl">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead class="bg-cream-warm text-forest font-bold border-b border-[#DFD7C3]">
+                <tr>
+                  <th class="px-3 py-2.5">支出項目</th>
+                  <th class="px-3 py-2.5 text-right">每人低標 (TWD)</th>
+                  <th class="px-3 py-2.5 text-right">每人高標 (TWD)</th>
+                </tr>
+              </thead>
+              <tbody id="budget-rows" class="divide-y divide-[#E5DEC9] bg-white">
+                <tr>
+                  <td class="px-3 py-2.5">
+                    <div class="font-semibold text-stone-800">1. 國際機票</div>
+                    <div class="text-[11px] text-stone-500">台北進米蘭 (MXP) / 慕尼黑 (MUC) 出經濟艙含稅</div>
+                  </td>
+                  <td class="px-3 py-2.5 text-right"><input type="number" data-budget="low" value="32000" step="500" class="budget-input w-24 text-right px-2 py-1 border border-stone-200 rounded bg-cream/60 font-medium focus:outline-none focus:border-gold" /></td>
+                  <td class="px-3 py-2.5 text-right"><input type="number" data-budget="high" value="45000" step="500" class="budget-input w-24 text-right px-2 py-1 border border-stone-200 rounded bg-cream/60 font-medium focus:outline-none focus:border-gold" /></td>
+                </tr>
+                <tr>
+                  <td class="px-3 py-2.5">
+                    <div class="font-semibold text-stone-800">2. 跨國與境內火車</div>
+                    <div class="text-[11px] text-stone-500">含機場快線、EC/ICE 早鳥、支線往返與 SBB 寄物</div>
+                  </td>
+                  <td class="px-3 py-2.5 text-right"><input type="number" data-budget="low" value="10500" step="500" class="budget-input w-24 text-right px-2 py-1 border border-stone-200 rounded bg-cream/60 font-medium focus:outline-none focus:border-gold" /></td>
+                  <td class="px-3 py-2.5 text-right"><input type="number" data-budget="high" value="14500" step="500" class="budget-input w-24 text-right px-2 py-1 border border-stone-200 rounded bg-cream/60 font-medium focus:outline-none focus:border-gold" /></td>
+                </tr>
+                <tr>
+                  <td class="px-3 py-2.5">
+                    <div class="font-semibold text-stone-800 flex items-center gap-1.5 flex-wrap">
+                      <span>3. 住宿費用 (13 晚)</span>
+                      <span class="text-[10px] font-semibold bg-forest/10 text-forest px-1.5 py-0.5 rounded">已連動住宿表</span>
+                    </div>
+                    <div class="text-[11px] text-stone-500">依「住宿過夜地點」頁籤計算每人分攤</div>
+                  </td>
+                  <td class="px-3 py-2.5 text-right"><input type="number" id="budget-hotel-low" data-budget="low" value="26000" step="500" class="budget-input w-24 text-right px-2 py-1 border border-stone-200 rounded bg-cream/60 font-medium focus:outline-none focus:border-gold" /></td>
+                  <td class="px-3 py-2.5 text-right"><input type="number" id="budget-hotel-high" data-budget="high" value="34000" step="500" class="budget-input w-24 text-right px-2 py-1 border border-stone-200 rounded bg-cream/60 font-medium focus:outline-none focus:border-gold" /></td>
+                </tr>
+                <tr>
+                  <td class="px-3 py-2.5">
+                    <div class="font-semibold text-stone-800">4. 餐飲與市集美食</div>
+                    <div class="text-[11px] text-stone-500">14 天，每人每日約 €30–€36（NT$ 1,000–1,250）</div>
+                  </td>
+                  <td class="px-3 py-2.5 text-right"><input type="number" data-budget="low" value="14000" step="500" class="budget-input w-24 text-right px-2 py-1 border border-stone-200 rounded bg-cream/60 font-medium focus:outline-none focus:border-gold" /></td>
+                  <td class="px-3 py-2.5 text-right"><input type="number" data-budget="high" value="17500" step="500" class="budget-input w-24 text-right px-2 py-1 border border-stone-200 rounded bg-cream/60 font-medium focus:outline-none focus:border-gold" /></td>
+                </tr>
+                <tr>
+                  <td class="px-3 py-2.5">
+                    <div class="font-semibold text-stone-800">5. 門票與市區交通</div>
+                    <div class="text-[11px] text-stone-500">海德堡/呂德斯海姆/科布倫次纜車、主教宮與市集門票</div>
+                  </td>
+                  <td class="px-3 py-2.5 text-right"><input type="number" data-budget="low" value="3500" step="500" class="budget-input w-24 text-right px-2 py-1 border border-stone-200 rounded bg-cream/60 font-medium focus:outline-none focus:border-gold" /></td>
+                  <td class="px-3 py-2.5 text-right"><input type="number" data-budget="high" value="4500" step="500" class="budget-input w-24 text-right px-2 py-1 border border-stone-200 rounded bg-cream/60 font-medium focus:outline-none focus:border-gold" /></td>
+                </tr>
+              </tbody>
+              <tfoot class="bg-forest text-white font-bold">
+                <tr>
+                  <td class="px-3 py-3">每人預估總計</td>
+                  <td class="px-3 py-3 text-right text-gold-light" id="total-per-low">NT$ 86,000</td>
+                  <td class="px-3 py-3 text-right text-gold-light" id="total-per-high">NT$ 115,500</td>
+                </tr>
+                <tr class="bg-forest-dark text-xs font-medium text-cream/90">
+                  <td class="px-3 py-2">約當歐元 / 全團 (<span id="group-count-label">2</span>人) 總計</td>
+                  <td class="px-3 py-2 text-right" id="total-eur-low">€ 2,457 / NT$ 172,000</td>
+                  <td class="px-3 py-2 text-right" id="total-eur-high">€ 3,300 / NT$ 231,000</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 4: CHECKLIST & TIPS -->
+        <div id="tab-tips" class="tab-panel hidden space-y-4">
+          <div class="bg-white border border-[#DFD7C3] rounded-xl overflow-hidden">
+            <div class="bg-forest text-white px-4 py-2.5 flex items-center justify-between">
+              <h3 class="font-bold text-sm">📝 行前準備互動清單（自動儲存）</h3>
+              <span id="checklist-progress" class="text-xs bg-gold text-forest-dark font-bold px-2 py-0.5 rounded-full">0 / 8</span>
+            </div>
+            <div id="checklist-container" class="divide-y divide-[#E5DEC9] p-2"></div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-stone-600">
+            <div class="bg-cream-warm border border-[#DFD7C3] rounded-xl p-3.5">
+              <div class="text-burgundy font-bold text-sm mb-1">🌇 日照與市集點燈節奏</div>
+              <p class="leading-relaxed">12 月初中歐日照約 <strong>07:45 天亮、16:15 天黑</strong>。建議戶外城堡與纜車排上午，傍晚剛好接續逛點燈的聖誕市集。</p>
+            </div>
+            <div class="bg-cream-warm border border-[#DFD7C3] rounded-xl p-3.5">
+              <div class="text-forest font-bold text-sm mb-1">🏨 換宿統計（13 晚 / 8 據點）</div>
+              <p class="leading-relaxed">佛萊堡 2・海德堡 2・美因茲 3・烏茲堡 1・羅滕堡 1・紐倫堡 2・雷根斯堡 1・慕尼黑 1。</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <footer class="text-center py-3 text-[11px] text-stone-500 border-t border-[#DFD7C3] bg-cream-warm">
+    2027 歐洲聖誕市集鐵道旅行手冊・地圖圖資由 OpenStreetMap / CARTO 與 Leaflet.js (Canvas) 提供
+  </footer>
+
+  <!-- Print View (Only rendered on print) -->
+  <div id="print-view" class="hidden bg-white text-slate-900"></div>
+
+  <script>
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    function debounce(fn, delay) {
+      let timer = null;
+      return function (...args) {
+        clearTimeout(timer);
+        timer = setTimeout(() => fn.apply(this, args), delay);
+      };
+    }
+
+    function formatTWD(num) {
+      return 'NT$ ' + Math.round(num).toLocaleString('zh-TW');
+    }
+
+    // =========================================================================
+    // 1. DATA
+    // =========================================================================
+    const cities = {
+      milan: { name: "米蘭", en: "Milan", lat: 45.4642, lng: 9.1900, type: "transit", label: "M", dates: "11/30 過境", nights: "0 晚", sights: "MXP 機場 06:50 抵達 → Malpensa Express → 米蘭中央車站轉乘 EC 列車北上。" },
+      basel: { name: "巴塞爾", en: "Basel", lat: 47.5596, lng: 7.5886, type: "transit", label: "B", dates: "11/30 快閃半日", nights: "0 晚", sights: "SBB 車站寄物、明斯特大教堂觀景台、鮮紅市政廳、兩大聖誕市集。" },
+      freiburg: { name: "佛萊堡", en: "Freiburg", lat: 47.9990, lng: 7.8421, type: "base", label: "1", dates: "11/30 – 12/01", nights: "2 晚", sights: "黑森林門戶、佛萊堡大教堂、小溪街（Bächle）、城堡山纜車、木作風聖誕市集。" },
+      heidelberg: { name: "海德堡", en: "Heidelberg", lat: 49.3988, lng: 8.6724, type: "base", label: "2", dates: "12/02 – 12/03", nights: "2 晚", sights: "海德堡城堡與大酒桶、老橋與內卡河畔、哲學家之路、老城廣場聖誕市集。" },
+      mainz: { name: "美因茲", en: "Mainz", lat: 49.9929, lng: 8.2473, type: "base", label: "3", dates: "12/04 – 12/06", nights: "3 晚 (據點)", sights: "萊茵河谷交通據點、古騰堡博物館、美因茲大教堂聖誕市集。" },
+      rudesheim: { name: "呂德斯海姆", en: "Rüdesheim am Rhein", lat: 49.9788, lng: 7.9219, type: "daytrip", label: "遊", dates: "12/05 一日遊", nights: "當日往返", sights: "知名民族聖誕市集、斑鳩小巷、葡萄園纜車。" },
+      bacharach: { name: "巴哈拉", en: "Bacharach", lat: 50.0598, lng: 7.7689, type: "daytrip", label: "遊", dates: "12/06 順遊", nights: "當日往返", sights: "萊茵河畔童話木造屋老街、古老城牆與葡萄酒鄉。" },
+      koblenz: { name: "科布倫次", en: "Koblenz", lat: 50.3569, lng: 7.5890, type: "daytrip", label: "遊", dates: "12/06 順遊", nights: "當日往返", sights: "德意志角（雙河匯流）、艾倫布賴特施泰因要塞纜車。" },
+      wurzburg: { name: "烏茲堡", en: "Würzburg", lat: 49.7913, lng: 9.9534, type: "base", label: "4", dates: "12/07", nights: "1 晚", sights: "羅曼蒂克之路起點、主教宮、瑪麗恩堡要塞、老美因橋品白酒。" },
+      rothenburg: { name: "羅滕堡", en: "Rothenburg ob der Tauber", lat: 49.3766, lng: 10.1790, type: "base", label: "5", dates: "12/08", nights: "1 晚", sights: "中世紀童話古城、普萊恩萊茵小廣場、古城聖誕夜景。" },
+      nuremberg: { name: "紐倫堡", en: "Nuremberg", lat: 49.4521, lng: 11.0767, type: "base", label: "6", dates: "12/09 – 12/10", nights: "2 晚 (據點)", sights: "主市集廣場聖嬰市集、紐倫堡香腸與薑餅、皇帝堡。" },
+      bamberg: { name: "班貝格", en: "Bamberg", lat: 49.8988, lng: 10.9028, type: "daytrip", label: "遊", dates: "12/10 一日遊", nights: "當日往返", sights: "世界文化遺產老城、市政廳橋、煙燻啤酒、小威尼斯。" },
+      regensburg: { name: "雷根斯堡", en: "Regensburg", lat: 49.0134, lng: 12.1016, type: "base", label: "7", dates: "12/11", nights: "1 晚", sights: "中世紀石橋、圖恩和塔克西斯宮殿聖誕市集。" },
+      munich: { name: "慕尼黑", en: "Munich", lat: 48.1351, lng: 11.5820, type: "base", label: "8", dates: "12/12 過夜 / 12/13 回", nights: "1 晚", sights: "純過夜與最後採買、皇家啤酒屋收尾，隔天搭機返台。" }
+    };
+
+    const itineraryData = [
+      { day: 1, date: "11/30 (二)", cityKey: "basel", region: "transit", title: "米蘭過境 → 巴塞爾快閃 → 佛萊堡 (1/2)", transit: "06:50 抵 MXP → EC 經巴塞爾 → ICE 抵佛萊堡", highlights: "SBB 寄物快閃巴塞爾半日遊：明斯特大教堂觀景台、鮮紅市政廳、兩大聖誕市集，傍晚入住佛萊堡。" },
+      { day: 2, date: "12/01 (三)", cityKey: "freiburg", region: "west", title: "佛萊堡 (2/2)", transit: "市區步行 / 纜車", highlights: "佛萊堡大教堂、小溪街（Bächle）、搭纜車上城堡山，傍晚逛黑森林木作風聖誕市集。" },
+      { day: 3, date: "12/02 (四)", cityKey: "heidelberg", region: "west", title: "海德堡 (1/2)", transit: "ICE 直達 (約 1.5h)", highlights: "抵達海德堡，漫步老城區、老橋與內卡河畔，晚間逛老城廣場聖誕市集。" },
+      { day: 4, date: "12/03 (五)", cityKey: "heidelberg", region: "west", title: "海德堡 (2/2)", transit: "市區步行 / 纜車", highlights: "上午訪海德堡城堡與大酒桶，下午哲學家之路眺望河谷，喝熱紅酒暖身。" },
+      { day: 5, date: "12/04 (六)", cityKey: "mainz", region: "west", title: "美因茲 (1/3)", transit: "RE / ICE (約 1h)", highlights: "入住萊茵河谷據點美因茲，下午逛古騰堡博物館與大教堂廣場聖誕市集。" },
+      { day: 6, date: "12/05 (日)", cityKey: "rudesheim", region: "west", title: "美因茲 (2/3) ・ 呂德斯海姆一日遊", transit: "RB 區間車往返 (單程約 35m)", highlights: "專攻呂德斯海姆：民族聖誕市集、斑鳩小巷、搭纜車俯瞰萊茵河谷葡萄園。" },
+      { day: 7, date: "12/06 (一)", cityKey: "koblenz", region: "west", title: "美因茲 (3/3) ・ 巴哈拉＋科布倫次", transit: "RE / RB 沿河串聯", highlights: "萊茵河谷童話小鎮一日遊：巴哈拉（木造屋老街）＋科布倫次（德意志角、要塞纜車）。" },
+      { day: 8, date: "12/07 (二)", cityKey: "wurzburg", region: "franconia", title: "烏茲堡 (1/1)", transit: "ICE 直達 (約 1.5h)", highlights: "羅曼蒂克之路起點烏茲堡：訪主教宮、瑪麗恩堡要塞與老美因橋。" },
+      { day: 9, date: "12/08 (三)", cityKey: "rothenburg", region: "franconia", title: "羅滕堡 (1/1)", transit: "火車轉乘 (約 1h)", highlights: "住進中世紀童話古城羅滕堡，獨享傍晚遊客散去後的石板街與古城聖誕夜景。" },
+      { day: 10, date: "12/09 (四)", cityKey: "nuremberg", region: "franconia", title: "紐倫堡 (1/2)", transit: "火車轉乘 (約 1.5h)", highlights: "抵達紐倫堡，直奔主市集廣場（全球知名聖嬰市集），必吃紐倫堡香腸與薑餅。" },
+      { day: 11, date: "12/10 (五)", cityKey: "bamberg", region: "franconia", title: "紐倫堡 (2/2) ・ 班貝格一日遊", transit: "RE 區間車往返 (單程約 45m)", highlights: "當日往返世界遺產班貝格（市政廳橋、煙燻啤酒、小威尼斯），晚上回紐倫堡續逛。" },
+      { day: 12, date: "12/11 (六)", cityKey: "regensburg", region: "bavaria", title: "雷根斯堡 (1/1)", transit: "ICE 直達 (約 1h)", highlights: "雷根斯堡石橋與圖恩和塔克西斯宮殿聖誕市集（火把與貴族宮殿夜景）。" },
+      { day: 13, date: "12/12 (日)", cityKey: "munich", region: "bavaria", title: "慕尼黑 (1/1)", transit: "RE / ICE 直達 (約 1.5h)", highlights: "傍晚進慕尼黑入住火車站旁（或機場飯店），最後採買伴手禮、皇家啤酒屋收尾。" },
+      { day: 14, date: "12/13 (一)", cityKey: "munich", region: "transit", title: "慕尼黑機場返台", transit: "MUC 機場 → 台北 TPE", highlights: "悠閒前往慕尼黑機場辦理退稅與報到，搭機返抵溫暖的家。" }
+    ];
+
+    const defaultHotels = [
+      { id: "h1", cityKey: "freiburg", dates: "11/30 – 12/02", nights: 2, city: "佛萊堡 (Freiburg im Breisgau)", area: "火車站步行 5 分鐘內", hotelName: "", pricePerNight: 120, currency: "EUR", status: "未訂", mapQuery: "Freiburg im Breisgau Hauptbahnhof hotels" },
+      { id: "h2", cityKey: "heidelberg", dates: "12/02 – 12/04", nights: 2, city: "海德堡 (Heidelberg)", area: "中央車站 / 老城區", hotelName: "", pricePerNight: 130, currency: "EUR", status: "未訂", mapQuery: "Heidelberg Hauptbahnhof hotels" },
+      { id: "h3", cityKey: "mainz", dates: "12/04 – 12/07", nights: 3, city: "美因茲 (Mainz)", area: "中央車站周邊（輻射呂德斯海姆、巴哈拉、科布倫次）", hotelName: "", pricePerNight: 115, currency: "EUR", status: "未訂", mapQuery: "Mainz Hauptbahnhof hotels" },
+      { id: "h4", cityKey: "wurzburg", dates: "12/07 – 12/08", nights: 1, city: "烏茲堡 (Würzburg)", area: "中央車站步行 5 分鐘內", hotelName: "", pricePerNight: 110, currency: "EUR", status: "未訂", mapQuery: "Würzburg Hauptbahnhof hotels" },
+      { id: "h5", cityKey: "rothenburg", dates: "12/08 – 12/09", nights: 1, city: "羅滕堡 (Rothenburg ob der Tauber)", area: "古城區內或車站旁", hotelName: "", pricePerNight: 135, currency: "EUR", status: "未訂", mapQuery: "Rothenburg ob der Tauber hotels" },
+      { id: "h6", cityKey: "nuremberg", dates: "12/09 – 12/11", nights: 2, city: "紐倫堡 (Nürnberg)", area: "中央車站周邊（輻射班貝格）", hotelName: "", pricePerNight: 135, currency: "EUR", status: "未訂", mapQuery: "Nürnberg Hauptbahnhof hotels" },
+      { id: "h7", cityKey: "regensburg", dates: "12/11 – 12/12", nights: 1, city: "雷根斯堡 (Regensburg)", area: "中央車站 / 老城南側", hotelName: "", pricePerNight: 120, currency: "EUR", status: "未訂", mapQuery: "Regensburg Hauptbahnhof hotels" },
+      { id: "h8", cityKey: "munich", dates: "12/12 – 12/13", nights: 1, city: "慕尼黑 (München)", area: "中央車站或機場旁（純過夜搭機）", hotelName: "", pricePerNight: 130, currency: "EUR", status: "未訂", mapQuery: "München Hauptbahnhof hotels" }
+    ];
+
+    const checklistItems = [
+      { id: "c1", text: "購買米蘭 MXP 進 / 慕尼黑 MUC 出不同點機票" },
+      { id: "c2", text: "設定提醒：出發前 2–3 個月搶購 DB (ICE) 與跨國 EC 早鳥票" },
+      { id: "c3", text: "預訂 8 個住宿據點（優先選火車站步行 5–10 分鐘內飯店）" },
+      { id: "c4", text: "準備少量瑞士法郎硬幣或感應信用卡（巴塞爾 SBB 寄物櫃用）" },
+      { id: "c5", text: "確認 11/30 米蘭 → 巴塞爾 4 小時 EC 列車補眠小物（眼罩、頸枕）" },
+      { id: "c6", text: "準備冬季保暖洋蔥式穿搭與防風防水外套、毛帽、手套" },
+      { id: "c7", text: "挑選抓地力佳的防滑靴（因應石板路與冬季雨雪）" },
+      { id: "c8", text: "下載 DB Navigator、SBB Mobile 與 Google 離線地圖" }
+    ];
+
+    // =========================================================================
+    // 2. OPTIMIZED LEAFLET MAP (Canvas + updateWhenIdle)
+    // =========================================================================
+    const map = L.map('map', {
+      preferCanvas: true,
+      scrollWheelZoom: true,
+      zoomControl: true
+    }).setView([48.6, 9.5], 6);
+
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+      attribution: '&copy; OpenStreetMap &copy; CARTO',
+      subdomains: 'abcd',
+      maxZoom: 18,
+      updateWhenIdle: true,
+      updateWhenZooming: false
+    }).addTo(map);
+
+    const mainRouteKeys = ['milan', 'basel', 'freiburg', 'heidelberg', 'mainz', 'wurzburg', 'rothenburg', 'nuremberg', 'regensburg', 'munich'];
+    L.polyline(mainRouteKeys.map(k => [cities[k].lat, cities[k].lng]), { color: '#1B3B2B', weight: 3.5, opacity: 0.9 }).addTo(map);
+    L.polyline(['mainz', 'rudesheim', 'bacharach', 'koblenz'].map(k => [cities[k].lat, cities[k].lng]), { color: '#C59B27', weight: 2.5, dashArray: '6, 6', opacity: 0.95 }).addTo(map);
+    L.polyline(['nuremberg', 'bamberg'].map(k => [cities[k].lat, cities[k].lng]), { color: '#C59B27', weight: 2.5, dashArray: '6, 6', opacity: 0.95 }).addTo(map);
+
+    const fullBounds = L.latLngBounds(Object.values(cities).map(c => [c.lat, c.lng]));
+    map.fitBounds(fullBounds, { padding: [30, 30] });
+
+    const markers = {};
+    Object.entries(cities).forEach(([key, city]) => {
+      const cls = city.type === 'base' ? 'marker-base' : (city.type === 'transit' ? 'marker-transit' : 'marker-daytrip');
+      const size = city.type === 'daytrip' ? 24 : 28;
+      const icon = L.divIcon({
+        className: 'custom-div-icon',
+        html: `<div class="custom-marker ${cls}" style="width:${size}px;height:${size}px;">${city.label}</div>`,
+        iconSize: [size, size],
+        iconAnchor: [size / 2, size / 2],
+        popupAnchor: [0, -size / 2]
+      });
+
+      const badgeColor = city.type === 'base' ? 'bg-forest' : (city.type === 'transit' ? 'bg-burgundy' : 'bg-gold text-forest-dark');
+      const gmapsUrl = key === 'milan'
+        ? 'https://www.google.com/maps/search/?api=1&query=Milano+Centrale'
+        : key === 'basel'
+          ? 'https://www.google.com/maps/search/?api=1&query=Basel+SBB'
+          : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(city.en + ' Germany')}`;
+
+      const popupHtml = `
+        <div class="w-60">
+          <div class="${badgeColor} text-white px-3 py-2 flex items-center justify-between">
+            <div class="font-bold text-sm leading-tight">${city.name} <span class="text-[11px] font-normal opacity-85">${city.en}</span></div>
+            <span class="text-[10px] font-bold bg-white/20 px-1.5 py-0.5 rounded">${city.nights}</span>
+          </div>
+          <div class="p-3 bg-white text-xs space-y-1.5">
+            <div class="text-burgundy font-semibold">📅 ${city.dates}</div>
+            <p class="text-stone-600 leading-relaxed">${city.sights}</p>
+            <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" class="inline-block text-forest font-bold hover:text-burgundy pt-1 border-t border-stone-100 w-full">在 Google 地圖中開啟 ↗</a>
+          </div>
+        </div>
+      `;
+
+      markers[key] = L.marker([city.lat, city.lng], { icon }).addTo(map).bindPopup(popupHtml);
+    });
+
+    // Debounced resize handler
+    window.addEventListener('resize', debounce(() => {
+      map.invalidateSize({ pan: false });
+    }, 200));
+
+    document.getElementById('reset-map-btn').addEventListener('click', () => {
+      map.fitBounds(fullBounds, { padding: [30, 30], animate: true, duration: 0.35 });
+      map.closePopup();
+      document.querySelectorAll('.day-row.active-day').forEach(el => el.classList.remove('active-day'));
+    });
+
+    function focusCity(cityKey, rowEl = null) {
+      const city = cities[cityKey];
+      const marker = markers[cityKey];
+      if (!city || !marker) return;
+
+      document.querySelectorAll('.day-row.active-day').forEach(el => el.classList.remove('active-day'));
+      if (rowEl) rowEl.classList.add('active-day');
+
+      map.setView([city.lat, city.lng], 9, { animate: true, duration: 0.35 });
+      marker.openPopup();
+    }
+
+    // =========================================================================
+    // 3. TABS & ITINERARY (Event Delegation)
+    // =========================================================================
+    const tabNav = document.getElementById('tab-nav');
+    tabNav.addEventListener('click', (e) => {
+      const btn = e.target.closest('.tab-btn');
+      if (!btn) return;
+      const targetId = `tab-${btn.dataset.tab}`;
+
+      tabNav.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active-tab', b === btn));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== targetId));
+    });
+
+    document.getElementById('toggle-arrival-btn').addEventListener('click', () => {
+      const details = document.getElementById('arrival-details');
+      const chevron = document.getElementById('arrival-chevron');
+      const isHidden = details.classList.toggle('hidden');
+      chevron.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
+    });
+
+    const itineraryList = document.getElementById('itinerary-list');
+    function renderItinerary(filter = 'all') {
+      const rows = filter === 'all' ? itineraryData : itineraryData.filter(item => item.region === filter);
+      itineraryList.innerHTML = rows.map(item => `
+        <article class="day-row border border-[#DFD7C3] rounded-xl p-3 bg-white hover:bg-cream cursor-pointer" data-city-key="${item.cityKey}">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+            <div class="flex items-center gap-2">
+              <span class="bg-forest text-white text-[11px] font-bold px-2 py-0.5 rounded">D${item.day}</span>
+              <span class="text-xs font-bold text-burgundy">${item.date}</span>
+              <h3 class="text-sm font-bold text-stone-800">${item.title}</h3>
+            </div>
+            <span class="text-[11px] text-stone-500 bg-cream-warm px-2 py-0.5 rounded">${item.transit}</span>
+          </div>
+          <p class="text-xs text-stone-600 leading-relaxed">${item.highlights}</p>
+        </article>
+      `).join('');
+    }
+
+    itineraryList.addEventListener('click', (e) => {
+      const row = e.target.closest('.day-row');
+      if (row) focusCity(row.dataset.cityKey, row);
+    });
+
+    const filterBar = document.getElementById('filter-bar');
+    filterBar.addEventListener('click', (e) => {
+      const btn = e.target.closest('.filter-btn');
+      if (!btn) return;
+      filterBar.querySelectorAll('.filter-btn').forEach(b => {
+        const active = b === btn;
+        b.classList.toggle('bg-forest', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('bg-cream-warm', !active);
+        b.classList.toggle('text-stone-700', !active);
+      });
+      renderItinerary(btn.dataset.filter);
+    });
+
+    renderItinerary('all');
+
+    // =========================================================================
+    // 4. HOTELS & BUDGET (Debounced Partial DOM Updates)
+    // =========================================================================
+    const HOTELS_STORAGE_KEY = 'europe_xmas_2027_hotels_v1';
+    let hotelsData = [];
+
+    function loadHotelsData() {
+      try {
+        const saved = localStorage.getItem(HOTELS_STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length === defaultHotels.length) {
+            hotelsData = parsed;
+            return;
+          }
+        }
+      } catch (e) {}
+      hotelsData = JSON.parse(JSON.stringify(defaultHotels));
+    }
+
+    const saveHotelsDebounced = debounce(() => {
+      try {
+        localStorage.setItem(HOTELS_STORAGE_KEY, JSON.stringify(hotelsData));
+      } catch (e) {}
+    }, 250);
+
+    function getHotelSubtotalTWD(hotel) {
+      const eurRate = Math.max(1, parseFloat(document.getElementById('calc-eur').value) || 35);
+      const price = Math.max(0, parseFloat(hotel.pricePerNight) || 0);
+      return (hotel.currency === 'EUR' ? price * eurRate : price) * hotel.nights;
+    }
+
+    function recalcBudget() {
+      const people = Math.max(1, parseInt(document.getElementById('calc-people').value, 10) || 1);
+      const eurRate = Math.max(1, parseFloat(document.getElementById('calc-eur').value) || 35);
+
+      let lowSum = 0;
+      let highSum = 0;
+      document.querySelectorAll('.budget-input[data-budget="low"]').forEach(el => { lowSum += parseFloat(el.value) || 0; });
+      document.querySelectorAll('.budget-input[data-budget="high"]').forEach(el => { highSum += parseFloat(el.value) || 0; });
+
+      document.getElementById('total-per-low').textContent = formatTWD(lowSum);
+      document.getElementById('total-per-high').textContent = formatTWD(highSum);
+      document.getElementById('group-count-label').textContent = people;
+
+      document.getElementById('total-eur-low').textContent = `€ ${Math.round(lowSum / eurRate).toLocaleString('zh-TW')} / ${formatTWD(lowSum * people)}`;
+      document.getElementById('total-eur-high').textContent = `€ ${Math.round(highSum / eurRate).toLocaleString('zh-TW')} / ${formatTWD(highSum * people)}`;
+      document.getElementById('header-budget-display').textContent = `NT$ ${Math.round(lowSum).toLocaleString('zh-TW')} – ${Math.round(highSum).toLocaleString('zh-TW')}`;
+    }
+
+    function updateHotelsSummaryAndSync() {
+      const people = Math.max(1, parseInt(document.getElementById('calc-people').value, 10) || 1);
+      let totalRoomTWD = 0;
+      let bookedCount = 0;
+
+      hotelsData.forEach((h, idx) => {
+        const sub = getHotelSubtotalTWD(h);
+        totalRoomTWD += sub;
+        if (h.status === '已訂' || h.status === '免費取消內') bookedCount++;
+        const subEl = document.getElementById(`hotel-subtotal-${idx}`);
+        if (subEl) subEl.textContent = formatTWD(sub);
+      });
+
+      const perPersonTWD = Math.round(totalRoomTWD / people);
+      document.getElementById('hotel-booked-summary').textContent = `${bookedCount} / ${hotelsData.length} 晚組`;
+      document.getElementById('hotel-total-twd').textContent = formatTWD(totalRoomTWD);
+      document.getElementById('hotel-per-person-twd').textContent = formatTWD(perPersonTWD);
+
+      document.getElementById('budget-hotel-low').value = perPersonTWD;
+      document.getElementById('budget-hotel-high').value = Math.round(perPersonTWD * 1.15);
+      recalcBudget();
+    }
+
+    const updateAllDebounced = debounce(updateHotelsSummaryAndSync, 250);
+    const recalcBudgetDebounced = debounce(recalcBudget, 250);
+
+    function getStatusClass(status) {
+      if (status === '已訂') return 'bg-emerald-50 text-emerald-800 border-emerald-300';
+      if (status === '免費取消內') return 'bg-amber-50 text-amber-800 border-amber-300';
+      return 'bg-white text-stone-700 border-stone-300';
+    }
+
+    const hotelsTbody = document.getElementById('hotels-table-body');
+    function renderHotelsTable() {
+      hotelsTbody.innerHTML = hotelsData.map((hotel, idx) => {
+        const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(hotel.mapQuery)}`;
+        return `
+          <tr class="hover:bg-cream">
+            <td class="px-2.5 py-2 align-top whitespace-nowrap">
+              <div class="font-bold text-burgundy">${hotel.dates}</div>
+              <div class="text-[11px] text-stone-500">${hotel.nights} 晚</div>
+            </td>
+            <td class="px-2.5 py-2 align-top">
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-focus-city="${hotel.cityKey}" class="font-bold text-forest hover:text-burgundy underline decoration-dotted text-left cursor-pointer">${hotel.city}</button>
+                <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" class="text-[10px] text-sky-700 hover:underline font-medium shrink-0">地圖↗</a>
+              </div>
+              <div class="text-[11px] text-stone-500 mt-0.5">${hotel.area}</div>
+            </td>
+            <td class="px-2.5 py-2 align-top">
+              <input type="text" data-hotel-idx="${idx}" data-field="hotelName" value="${hotel.hotelName.replace(/"/g, '&quot;')}" placeholder="輸入飯店名稱..." class="w-full px-2 py-1 text-xs border border-stone-200 rounded bg-cream/50 focus:bg-white focus:outline-none focus:border-forest" />
+            </td>
+            <td class="px-2.5 py-2 align-top">
+              <div class="flex items-center gap-1">
+                <select data-hotel-idx="${idx}" data-field="currency" class="px-1 py-1 text-[11px] border border-stone-200 rounded bg-white focus:outline-none focus:border-forest">
+                  <option value="EUR" ${hotel.currency === 'EUR' ? 'selected' : ''}>EUR</option>
+                  <option value="TWD" ${hotel.currency === 'TWD' ? 'selected' : ''}>TWD</option>
+                </select>
+                <input type="number" min="0" step="1" data-hotel-idx="${idx}" data-field="pricePerNight" value="${hotel.pricePerNight}" class="w-16 text-right px-1.5 py-1 text-xs border border-stone-200 rounded bg-cream/50 focus:bg-white focus:outline-none focus:border-forest" />
+              </div>
+            </td>
+            <td class="px-2.5 py-2 align-top text-right font-bold text-stone-800 whitespace-nowrap" id="hotel-subtotal-${idx}">${formatTWD(getHotelSubtotalTWD(hotel))}</td>
+            <td class="px-2.5 py-2 align-top">
+              <select data-hotel-idx="${idx}" data-field="status" class="w-full px-1.5 py-1 text-xs font-medium border rounded cursor-pointer focus:outline-none focus:border-forest ${getStatusClass(hotel.status)}">
+                <option value="未訂" ${hotel.status === '未訂' ? 'selected' : ''}>未訂</option>
+                <option value="免費取消內" ${hotel.status === '免費取消內' ? 'selected' : ''}>免費取消內</option>
+                <option value="已訂" ${hotel.status === '已訂' ? 'selected' : ''}>已訂</option>
+              </select>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      updateHotelsSummaryAndSync();
+    }
+
+    // Event delegation on hotels table (no full re-render on keystroke)
+    hotelsTbody.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-focus-city]');
+      if (btn) focusCity(btn.dataset.focusCity);
+    });
+
+    function handleHotelFieldUpdate(e) {
+      const el = e.target;
+      if (!el.dataset || el.dataset.hotelIdx === undefined) return;
+      const idx = parseInt(el.dataset.hotelIdx, 10);
+      const field = el.dataset.field;
+      hotelsData[idx][field] = field === 'pricePerNight' ? (parseFloat(el.value) || 0) : el.value;
+
+      if (field === 'status') {
+        el.className = `w-full px-1.5 py-1 text-xs font-medium border rounded cursor-pointer focus:outline-none focus:border-forest ${getStatusClass(el.value)}`;
+      }
+
+      saveHotelsDebounced();
+      updateAllDebounced();
+    }
+
+    hotelsTbody.addEventListener('input', handleHotelFieldUpdate);
+    hotelsTbody.addEventListener('change', handleHotelFieldUpdate);
+
+    document.getElementById('reset-hotels-btn').addEventListener('click', () => {
+      hotelsData = JSON.parse(JSON.stringify(defaultHotels));
+      saveHotelsDebounced();
+      renderHotelsTable();
+    });
+
+    document.getElementById('budget-rows').addEventListener('input', (e) => {
+      if (e.target.classList.contains('budget-input')) recalcBudgetDebounced();
+    });
+
+    ['calc-people', 'calc-eur', 'calc-chf'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateAllDebounced);
+    });
+
+    loadHotelsData();
+    renderHotelsTable();
+
+    // =========================================================================
+    // 5. CHECKLIST (Event Delegation + Debounced localStorage)
+    // =========================================================================
+    const CHECKLIST_STORAGE_KEY = 'europe_xmas_2027_checklist';
+    const checklistContainer = document.getElementById('checklist-container');
+    const progressEl = document.getElementById('checklist-progress');
+    let checkedState = {};
+    try {
+      const saved = localStorage.getItem(CHECKLIST_STORAGE_KEY);
+      if (saved) checkedState = JSON.parse(saved);
+    } catch (e) {}
+
+    const saveChecklistDebounced = debounce(() => {
+      try {
+        localStorage.setItem(CHECKLIST_STORAGE_KEY, JSON.stringify(checkedState));
+      } catch (e) {}
+    }, 200);
+
+    function updateChecklistProgress() {
+      const done = checklistItems.filter(item => !!checkedState[item.id]).length;
+      progressEl.textContent = `${done} / ${checklistItems.length}`;
+    }
+
+    checklistContainer.innerHTML = checklistItems.map(item => {
+      const isChecked = !!checkedState[item.id];
+      return `
+        <label class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream-warm cursor-pointer text-xs sm:text-sm">
+          <input type="checkbox" data-check-id="${item.id}" ${isChecked ? 'checked' : ''} class="w-4 h-4 accent-forest rounded cursor-pointer" />
+          <span class="${isChecked ? 'line-through text-stone-400' : 'text-stone-700 font-medium'}">${item.text}</span>
+        </label>
+      `;
+    }).join('');
+    updateChecklistProgress();
+
+    checklistContainer.addEventListener('change', (e) => {
+      const cb = e.target;
+      if (!cb.dataset.checkId) return;
+      checkedState[cb.dataset.checkId] = cb.checked;
+      const span = cb.nextElementSibling;
+      if (span) {
+        span.className = cb.checked ? 'line-through text-stone-400' : 'text-stone-700 font-medium';
+      }
+      updateChecklistProgress();
+      saveChecklistDebounced();
+    });
+
+    // =========================================================================
+    // 6. A4 PRINT VIEW
+    // =========================================================================
+    function buildPrintView() {
+      const printView = document.getElementById('print-view');
+      const people = Math.max(1, parseInt(document.getElementById('calc-people').value, 10) || 1);
+      const eurRate = parseFloat(document.getElementById('calc-eur').value) || 35;
+      const chfRate = parseFloat(document.getElementById('calc-chf').value) || 36.5;
+      const totalPerLow = document.getElementById('total-per-low').textContent;
+      const totalPerHigh = document.getElementById('total-per-high').textContent;
+      const hotelTotal = document.getElementById('hotel-total-twd').textContent;
+      const hotelPerPerson = document.getElementById('hotel-per-person-twd').textContent;
+
+      const itineraryRows = itineraryData.map(item => `
+        <tr>
+          <td style="white-space:nowrap;font-weight:700;">D${item.day}・${item.date}</td>
+          <td style="font-weight:700;">${item.title}</td>
+          <td>${item.transit}</td>
+          <td>${item.highlights}</td>
+        </tr>
+      `).join('');
+
+      const hotelRows = hotelsData.map(h => `
+        <tr>
+          <td style="white-space:nowrap;">${h.dates} (${h.nights}晚)</td>
+          <td><strong>${h.city}</strong><br/><span style="color:#475569;font-size:9px;">${h.area}</span></td>
+          <td>${h.hotelName ? h.hotelName : '（尚未填寫）'}</td>
+          <td style="white-space:nowrap;text-align:right;">${h.currency} ${Number(h.pricePerNight).toLocaleString('zh-TW')}</td>
+          <td style="white-space:nowrap;text-align:right;font-weight:700;">${formatTWD(getHotelSubtotalTWD(h))}</td>
+          <td style="text-align:center;">${h.status}</td>
+        </tr>
+      `).join('');
+
+      const budgetLabels = [
+        '1. 國際機票（台北進米蘭 / 慕尼黑出）',
+        '2. 跨國與境內火車（含早鳥與 SBB 寄物）',
+        '3. 住宿費用（13 晚每人平均分攤）',
+        '4. 餐飲與市集美食（14 天）',
+        '5. 門票與市區交通'
+      ];
+      const lowInputs = document.querySelectorAll('.budget-input[data-budget="low"]');
+      const highInputs = document.querySelectorAll('.budget-input[data-budget="high"]');
+      const budgetRows = budgetLabels.map((label, i) => `
+        <tr>
+          <td>${label}</td>
+          <td style="text-align:right;">${formatTWD(parseFloat(lowInputs[i]?.value) || 0)}</td>
+          <td style="text-align:right;">${formatTWD(parseFloat(highInputs[i]?.value) || 0)}</td>
+        </tr>
+      `).join('');
+
+      const checklistRows = checklistItems.map(item => `
+        <tr>
+          <td style="width:28px;text-align:center;">${checkedState[item.id] ? '☑' : '☐'}</td>
+          <td>${item.text}</td>
+        </tr>
+      `).join('');
+
+      printView.innerHTML = `
+        <div style="border-bottom:2px solid #1B3B2B;padding-bottom:8px;margin-bottom:14px;">
+          <h1 style="font-size:18px;font-weight:700;color:#1B3B2B;margin:0 0 4px 0;">2027 德西・萊茵河谷・法蘭克尼亞聖誕市集 13 晚行程手冊</h1>
+          <div style="font-size:11px;color:#334155;display:flex;flex-wrap:wrap;gap:14px;">
+            <span><strong>旅遊日期：</strong>2027/11/30 (二) – 12/13 (一)（13晚14天）</span>
+            <span><strong>同行人數：</strong>${people} 人</span>
+            <span><strong>匯率基準：</strong>1 EUR = ${eurRate} TWD｜1 CHF = ${chfRate} TWD</span>
+            <span><strong>預估每人總預算：</strong>${totalPerLow} – ${totalPerHigh}</span>
+          </div>
+        </div>
+
+        <div class="print-section">
+          <h2 style="font-size:13px;font-weight:700;color:#7A232E;margin:0 0 6px 0;">一、11/30 落地米蘭 → 巴塞爾快閃 → 佛萊堡 黃金銜接時間表</h2>
+          <table class="print-table">
+            <thead><tr><th style="width:110px;">時間</th><th>銜接安排與重點</th></tr></thead>
+            <tbody>
+              <tr><td><strong>06:50</strong></td><td>班機抵達米蘭馬爾彭薩機場（MXP）</td></tr>
+              <tr><td><strong>07:30 – 08:30</strong></td><td>通關領行李，搭 Malpensa Express（約 50m）至米蘭中央車站</td></tr>
+              <tr><td><strong>09:10 – 13:15</strong></td><td>搭直達 EC 列車（約 4h）北上巴塞爾中央火車站（Basel SBB）</td></tr>
+              <tr><td><strong>13:15 – 17:30</strong></td><td>巴塞爾快閃半日遊（約 4h）：SBB 寄物 → 明斯特大教堂觀景台 → 鮮紅市政廳 → 兩大聖誕市集</td></tr>
+              <tr><td><strong>17:45 – 18:30</strong></td><td>回 SBB 取行李 → 轉乘德國 ICE（約 35m）入境德國入住佛萊堡</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="print-section">
+          <h2 style="font-size:13px;font-weight:700;color:#1B3B2B;margin:0 0 6px 0;">二、每日行程總覽表（14 天）</h2>
+          <table class="print-table">
+            <thead><tr><th style="width:95px;">天數 / 日期</th><th style="width:165px;">當日行程標題</th><th style="width:140px;">交通方式</th><th>重點景點與市集</th></tr></thead>
+            <tbody>${itineraryRows}</tbody>
+          </table>
+        </div>
+
+        <div class="print-section print-page-break">
+          <h2 style="font-size:13px;font-weight:700;color:#1B3B2B;margin:0 0 6px 0;">三、住宿過夜地點清單（共 13 晚 / 8 據點）</h2>
+          <table class="print-table">
+            <thead><tr><th style="width:110px;">入住/退房 (晚數)</th><th>城市與推薦區域</th><th style="width:130px;">飯店名稱</th><th style="width:80px;text-align:right;">每晚房價</th><th style="width:85px;text-align:right;">小計 (TWD)</th><th style="width:68px;text-align:center;">訂房狀態</th></tr></thead>
+            <tbody>${hotelRows}</tbody>
+            <tfoot><tr><th colspan="4" style="text-align:right;">整間房總計 / 每人分攤（${people} 人）：</th><th style="text-align:right;">${hotelTotal}</th><th style="text-align:center;">${hotelPerPerson}</th></tr></tfoot>
+          </table>
+        </div>
+
+        <div class="print-section">
+          <h2 style="font-size:13px;font-weight:700;color:#1B3B2B;margin:0 0 6px 0;">四、台幣預算試算總表（每人）</h2>
+          <table class="print-table">
+            <thead><tr><th>支出項目</th><th style="width:120px;text-align:right;">每人低標 (TWD)</th><th style="width:120px;text-align:right;">每人高標 (TWD)</th></tr></thead>
+            <tbody>${budgetRows}</tbody>
+            <tfoot><tr><th>每人預估總計</th><th style="text-align:right;">${totalPerLow}</th><th style="text-align:right;">${totalPerHigh}</th></tr></tfoot>
+          </table>
+        </div>
+
+        <div class="print-section">
+          <h2 style="font-size:13px;font-weight:700;color:#1B3B2B;margin:0 0 6px 0;">五、行前準備清單</h2>
+          <table class="print-table"><tbody>${checklistRows}</tbody></table>
+        </div>
+      `;
+    }
+
+    document.getElementById('print-btn').addEventListener('click', () => {
+      buildPrintView();
+      window.print();
+    });
+    window.addEventListener('beforeprint', buildPrintView);
+  </script>
+</body>
+</html>
